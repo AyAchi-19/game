@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>Old Damascus Golf Cart Simulator</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -89,12 +92,13 @@
       <!-- Touch Controls (shown on touch devices) -->
       <div id="touch-controls" class="touch-controls hidden">
         <div class="touch-steer">
-          <button class="touch-btn" data-key="left">◀</button>
-          <button class="touch-btn" data-key="right">▶</button>
+          <button class="touch-btn" data-key="left" aria-label="Steer Left">◀</button>
+          <button class="touch-btn" data-key="right" aria-label="Steer Right">▶</button>
         </div>
         <div class="touch-pedals">
-          <button class="touch-btn" data-key="reverse">REV</button>
-          <button class="touch-btn pedal-gas" data-key="forward">GAS</button>
+          <button id="btn-touch-horn" class="touch-btn touch-horn" aria-label="Horn">🔔</button>
+          <button class="touch-btn" data-key="reverse" aria-label="Reverse">REV</button>
+          <button class="touch-btn pedal-gas" data-key="forward" aria-label="Accelerate">GAS</button>
         </div>
       </div>
 

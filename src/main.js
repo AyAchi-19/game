@@ -6,12 +6,14 @@ import { HudManager } from './ui/HudManager.js';
 import { SoundManager } from './audio/SoundManager.js';
 import { ASSET_MANIFEST, tryLoadGLB } from './assets/assetLoader.js';
 
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
 // -----------------------------------------------------------------------------
 // RENDERER, SCENE, CAMERA
 // -----------------------------------------------------------------------------
 const canvas = document.getElementById('game-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouchDevice ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -28,7 +30,8 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(0xffe7c2, 1.9);
 sunLight.position.set(42, 64, 30);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+const shadowRes = isTouchDevice ? 1024 : 2048;
+sunLight.shadow.mapSize.set(shadowRes, shadowRes);
 sunLight.shadow.camera.near = 10;
 sunLight.shadow.camera.far = 180;
 const d = 68;
@@ -265,7 +268,7 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
-// Mouse drag for Orbit mode
+// Mouse & single-finger touch drag for Orbit mode
 canvas.addEventListener('mousedown', (e) => {
   isDraggingOrbit = true;
   lastMouseX = e.clientX;
@@ -284,6 +287,49 @@ window.addEventListener('mousemove', (e) => {
   orbitPitch = THREE.MathUtils.clamp(orbitPitch + dy * 0.005, 0.12, 1.15);
 });
 
+let orbitTouchId = null;
+canvas.addEventListener(
+  'touchstart',
+  (e) => {
+    if (CAMERA_MODES[cameraModeIdx] !== 'Orbit' || orbitTouchId !== null) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    orbitTouchId = t.identifier;
+    lastMouseX = t.clientX;
+    lastMouseY = t.clientY;
+  },
+  { passive: true }
+);
+canvas.addEventListener(
+  'touchmove',
+  (e) => {
+    if (orbitTouchId === null || CAMERA_MODES[cameraModeIdx] !== 'Orbit') return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === orbitTouchId) {
+        const dx = t.clientX - lastMouseX;
+        const dy = t.clientY - lastMouseY;
+        lastMouseX = t.clientX;
+        lastMouseY = t.clientY;
+        orbitYaw -= dx * 0.007;
+        orbitPitch = THREE.MathUtils.clamp(orbitPitch + dy * 0.006, 0.12, 1.15);
+        break;
+      }
+    }
+  },
+  { passive: true }
+);
+const endOrbitTouch = (e) => {
+  if (orbitTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === orbitTouchId) {
+      orbitTouchId = null;
+      break;
+    }
+  }
+};
+canvas.addEventListener('touchend', endOrbitTouch, { passive: true });
+canvas.addEventListener('touchcancel', endOrbitTouch, { passive: true });
+
 // UI Button listeners
 document.querySelectorAll('.time-btn').forEach((btn) => {
   btn.addEventListener('click', () => applyTimePreset(btn.dataset.time));
@@ -299,27 +345,57 @@ document.getElementById('btn-start').addEventListener('click', () => {
   sound.resume();
 });
 
-// Touch device fallback
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+// Multi-touch pointer controls for mobile/tablet devices
+if (isTouchDevice) {
   document.getElementById('touch-controls').classList.remove('hidden');
-  document.querySelectorAll('.touch-btn').forEach((btn) => {
+
+  document.querySelectorAll('.touch-btn[data-key]').forEach((btn) => {
     const k = btn.dataset.key;
-    btn.addEventListener('touchstart', (e) => {
+    const activePointers = new Set();
+
+    const release = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        input[k] = false;
+        btn.classList.remove('pressed');
+      }
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      sound.init();
+      sound.resume();
+      activePointers.add(e.pointerId);
       input[k] = true;
+      btn.classList.add('pressed');
+      btn.setPointerCapture?.(e.pointerId);
     });
-    btn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      input[k] = false;
-    });
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
   });
+
+  const touchHorn = document.getElementById('btn-touch-horn');
+  if (touchHorn) {
+    touchHorn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchHorn.classList.add('pressed');
+      sound.playHorn();
+    });
+    const releaseHorn = () => touchHorn.classList.remove('pressed');
+    touchHorn.addEventListener('pointerup', releaseHorn);
+    touchHorn.addEventListener('pointercancel', releaseHorn);
+  }
 }
 
-window.addEventListener('resize', () => {
+function handleResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
 
 // -----------------------------------------------------------------------------
 // ANIMATION LOOP
