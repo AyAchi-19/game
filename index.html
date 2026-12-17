@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Old Damascus Golf Cart Simulator</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top Bar -->
+      <header class="hud-top">
+        <div class="brand-pill">
+          <span class="brand-emblem">◈</span>
+          <div>
+            <h1>Old Damascus</h1>
+            <p class="subtitle">Heritage Golf Cart Tour</p>
+          </div>
+        </div>
+
+        <div class="top-controls">
+          <div class="time-toggle" role="group" aria-label="Time of day">
+            <button class="time-btn active" data-time="morning" title="Morning Sun">☀ Morning</button>
+            <button class="time-btn" data-time="golden" title="Golden Hour">🌅 Sunset</button>
+            <button class="time-btn" data-time="night" title="Lantern Night">🏮 Night</button>
+          </div>
+
+          <button id="btn-camera" class="icon-pill" title="Switch Camera (C)">📷 Chase</button>
+          <button id="btn-lights" class="icon-pill" title="Headlights (L)">💡 Lights</button>
+          <button id="btn-audio" class="icon-pill" title="Toggle Sound (M)">🔊 Sound</button>
+          <button id="btn-gallery" class="icon-pill" title="Postcard Gallery (G)">
+            🖼 Postcards <span id="photo-count-badge" class="badge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Landmark Discovery Progress & Compass Radar -->
+      <aside class="hud-radar">
+        <div class="radar-card">
+          <canvas id="minimap-canvas" width="176" height="176"></canvas>
+          <div class="radar-footer">
+            <span id="landmark-progress">0 / 5 Landmarks</span>
+            <span id="zone-name" class="zone-label">Bab Al-Salam Gate</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Landmark Discovery Popup -->
+      <section id="landmark-popup" class="landmark-popup hidden" aria-live="polite">
+        <div class="popup-header">
+          <span id="popup-tag" class="popup-tag">LANDMARK DISCOVERED</span>
+          <button id="popup-close" class="popup-close" aria-label="Close">✕</button>
+        </div>
+        <h2 id="popup-title">Ablaq Minaret &amp; Gate</h2>
+        <p id="popup-desc"></p>
+      </section>
+
+      <!-- Photo Spot Prompt -->
+      <div id="photo-spot-banner" class="photo-spot-banner hidden">
+        <span class="pulse-dot"></span>
+        <div>
+          <strong id="photo-spot-title">Scenic Photo Spot</strong>
+          <small>Press <kbd>P</kbd> or click to snap a postcard</small>
+        </div>
+        <button id="btn-snap-photo" class="snap-btn">📸 Snap Postcard</button>
+      </div>
+
+      <!-- Bottom HUD: Speedometer & Controls -->
+      <footer class="hud-bottom">
+        <div class="controls-hint">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows: Drive</span>
+          <span><kbd>Space</kbd>: Brake</span>
+          <span><kbd>H</kbd>: Horn</span>
+          <span><kbd>C</kbd>: Camera</span>
+          <span><kbd>P</kbd>: Photo</span>
+        </div>
+
+        <div class="speedo-card">
+          <div class="gear-badge" id="gear-indicator">P</div>
+          <div class="speed-readout">
+            <span id="speed-value">0</span>
+            <span class="speed-unit">km/h</span>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Touch Controls (shown on touch devices) -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-steer">
+          <button class="touch-btn" data-key="left">◀</button>
+          <button class="touch-btn" data-key="right">▶</button>
+        </div>
+        <div class="touch-pedals">
+          <button class="touch-btn" data-key="reverse">REV</button>
+          <button class="touch-btn pedal-gas" data-key="forward">GAS</button>
+        </div>
+      </div>
+
+      <!-- Postcard Gallery Modal -->
+      <div id="gallery-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Damascus Postcards</h2>
+            <button id="gallery-close" class="popup-close">✕</button>
+          </div>
+          <div id="gallery-grid" class="gallery-grid">
+            <p class="gallery-empty">Drive to glowing camera spots around the Old City and press <strong>P</strong> to capture postcards!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Welcome Overlay -->
+      <div id="welcome-overlay" class="welcome-overlay">
+        <div class="welcome-card">
+          <div class="welcome-ornament">✦ OLD DAMASCUS SIMULATOR ✦</div>
+          <h2>Explore the Ancient Walled City</h2>
+          <p>
+            Steer an electric heritage golf cart through <strong>ablaq</strong> stone arches,
+            lantern-lit souqs, Al-Nawfara alley, and the Umayyad courtyard.
+          </p>
+          <div class="welcome-keys">
+            <div><kbd>W A S D</kbd> or <kbd>↑ ↓ ← →</kbd> — Steer &amp; Drive</div>
+            <div><kbd>C</kbd> — Switch Camera (Chase / Driver / Orbit)</div>
+            <div><kbd>P</kbd> — Capture Postcard at Scenic Spots</div>
+          </div>
+          <button id="btn-start" class="start-btn">Start Driving</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
